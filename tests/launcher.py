@@ -29,7 +29,8 @@ def main():
     publisher = Path(
         os.environ.get(
             "GUEST_PUBLISHER",
-            devbox / "dev-container/resources/scripts/terminal-status.sh",
+            Path.home()
+            / ".config/sandbox/library/components/rex-statusline-guest/files/rex-statusline.sh",
         )
     )
     if not launcher.is_file() or not publisher.is_file():
@@ -44,7 +45,7 @@ def main():
 set -eu
 inbox=
 while (( $# )); do
-    if [[ $1 == --mount && $# -gt 1 && $2 == *target=/run/terminal-status* ]]; then
+    if [[ $1 == --mount && $# -gt 1 && $2 == *target=/run/rex-statusline* ]]; then
         inbox=${2#*source=}
         inbox=${inbox%%,target=*}
     fi
@@ -55,7 +56,7 @@ export BSP_REPORT_DIR="$inbox"
 source "$GUEST_PUBLISHER"
 _omp_status=7
 _omp_execution_time=1500
-terminal_status_publish
+rex_statusline_publish
 printf 'GUEST_READY\\n'
 exec sleep 3600
 """)
@@ -74,7 +75,7 @@ exec sleep 3600
             "XDG_CACHE_HOME=" + str(cache),
             "REX_STATUSLINE_EXECUTABLE=" + str(binary),
             "GUEST_PUBLISHER=" + str(publisher),
-            "TERMINAL_STATUS_CONFIG=" + str(theme),
+            "REX_STATUSLINE_CONFIG=" + str(theme),
             str(launcher),
             "--config",
             str(config),
