@@ -127,7 +127,7 @@ func run(ctx context.Context, args []string) error {
 	}
 	f := flag.NewFlagSet(command, flag.ContinueOnError)
 	server := f.String("server", "", "Rex host label or server address")
-	session := f.String("session", "", "Rex session ID (manage defaults to all sessions)")
+	session := f.String("session", "", "Rex session ID (default: resolved from block; manage defaults to all sessions)")
 	block := f.String("block", os.Getenv("REX_BLOCK"), "source block ID")
 	config := f.String("config", "", "configuration TOML (default XDG path)")
 	once := f.Bool("once", false, "reconcile once and leave floats running")
@@ -175,11 +175,13 @@ func run(ctx context.Context, args []string) error {
 	if id.Principal.Kind != "peer" || id.Principal.Transport != "unix" {
 		return errors.New("run rex-statusline on the Rex server host through its local Unix socket; remote runtime files and PIDs cannot be used safely")
 	}
-	if command != "manage" && *session == "" {
-		*session = os.Getenv("REX_SESSION")
+	if command != "manage" && *block == "" {
+		return errors.New("--block (or REX_BLOCK) is required")
 	}
-	if command != "manage" && (*session == "" || *block == "") {
-		return errors.New("--session and --block (or REX_SESSION/REX_BLOCK) are required")
+	if command != "manage" && *session == "" {
+		if *session, err = rex.BlockSession(ctx, client, *block); err != nil {
+			return err
+		}
 	}
 	if command == "bridge" {
 		if !filepath.IsAbs(*inbox) {
@@ -405,7 +407,7 @@ func publication(ctx context.Context, client rex.Client, id rex.Identity, root, 
 }
 func notify(session, block string) {
 	// Keep stdout machine-readable, including when a launcher captures its epoch.
-	if os.Getenv("REX_BLOCK") != block || os.Getenv("REX_SESSION") != session {
+	if os.Getenv("REX_BLOCK") != block {
 		return
 	}
 	tty, err := os.OpenFile("/dev/tty", os.O_WRONLY, 0)

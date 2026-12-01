@@ -24,7 +24,7 @@ func Run(ctx context.Context, path string, api rex.API, logger *timing.Logger) e
 	if err != nil {
 		return err
 	}
-	drag := drag{api: api, session: os.Getenv("REX_SESSION"), block: os.Getenv("REX_BLOCK"), pointer: pointer}
+	drag := drag{api: api, block: os.Getenv("REX_BLOCK"), pointer: pointer}
 	fd := int(os.Stdin.Fd())
 	if !term.IsTerminal(fd) || !term.IsTerminal(int(os.Stdout.Fd())) {
 		return fmt.Errorf("display requires a terminal")

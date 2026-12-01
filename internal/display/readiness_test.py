@@ -66,7 +66,7 @@ def check():
         publish("INITIAL", 12)
         environment = dict(os.environ, REX_DISPLAY_TEST_CHILD="1",
                            REX_DISPLAY_TEST_FRAME=str(frame), REX_DISPLAY_TEST_LOG=str(log),
-                           REX_SESSION="", REX_BLOCK="")
+                           REX_BLOCK="")
         process = subprocess.Popen(
             [sys.argv[1], "-test.run=^TestDisplayReadinessProcess$"],
             stdin=slave, stdout=slave, stderr=slave, env=environment,

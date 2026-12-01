@@ -11,7 +11,7 @@ func TestLiveSnapshotMatchesSessionViews(t *testing.T) {
 	if os.Getenv("REX_STATUSLINE_LIVE_TEST") != "1" {
 		t.Skip("requires a running local Rex server")
 	}
-	for _, name := range []string{"REX_SESSION", "REX_BLOCK", "REX_CLIENT"} {
+	for _, name := range []string{"REX_BLOCK", "REX_CLIENT"} {
 		t.Setenv(name, "")
 	}
 	ctx := context.Background()

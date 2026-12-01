@@ -44,6 +44,11 @@ func (d *drag) event(ctx context.Context, event mouseEvent) error {
 	if err != nil {
 		return err
 	}
+	if d.session == "" {
+		if d.session, err = rex.BlockSession(ctx, d.api, d.block); err != nil {
+			return err
+		}
+	}
 	var view rex.View
 	if err := d.api.Call(ctx, d.session, "session.view", map[string]any{}, &view); err != nil {
 		return err

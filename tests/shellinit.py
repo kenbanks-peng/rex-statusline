@@ -34,8 +34,8 @@ def check(shell, array=False, coarse=False):
         startup.write_text(
             'eval "$(cat ' + shlex.quote(str(hook)) + ')"; printf caller-continued'
         )
-        for extra_env in ({}, {"SSH_CONNECTION": "remote"}, {"REX_SESSION": ""}):
-            env = dict(os.environ, REX_SESSION="test", REX_BLOCK="test")
+        for extra_env in ({}, {"SSH_CONNECTION": "remote"}, {"REX_BLOCK": ""}):
+            env = dict(os.environ, REX_BLOCK="test")
             env.update(extra_env)
             result = subprocess.check_output(
                 [
@@ -58,7 +58,7 @@ def check(shell, array=False, coarse=False):
             + ", 'a') as f:\n"
             + "    f.write(json.dumps(sys.argv[1:]) + '\\n')\n"
         )
-        env = dict(os.environ, REX_SESSION="test", REX_BLOCK="test", TERM="dumb")
+        env = dict(os.environ, REX_BLOCK="test", TERM="dumb")
         for name in (
             "SSH_CONNECTION",
             "SSH_TTY",

@@ -7,14 +7,13 @@ import (
 	"time"
 )
 
-// Opt in with identifiers from a live terminal; run with REX_SESSION unset to
+// Opt in with identifiers from a live terminal; run with REX_BLOCK unset to
 // exercise the same unattached CLI environment as the background manager.
 func TestTerminalLiveWithoutInheritedSession(t *testing.T) {
 	session, block := os.Getenv("REX_STATUSLINE_TEST_SESSION"), os.Getenv("REX_STATUSLINE_TEST_BLOCK")
 	if session == "" || block == "" {
 		t.Skip("set REX_STATUSLINE_TEST_SESSION and REX_STATUSLINE_TEST_BLOCK")
 	}
-	t.Setenv("REX_SESSION", "")
 	t.Setenv("REX_BLOCK", "")
 	t.Setenv("REX_CLIENT", "")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
