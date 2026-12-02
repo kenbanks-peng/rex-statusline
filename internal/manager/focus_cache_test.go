@@ -227,6 +227,8 @@ func TestRestoredFrameRevalidatesDimensions(t *testing.T) {
 	close(release)
 	eventually(t, func() bool { return hasFrame(m, "window:w", "block:a width 80") })
 	eventually(t, func() bool { return count("render_done", "event") == 2 })
+	// The frame file is published mid-commit; wait until the result is cached.
+	eventually(t, func() bool { return count("frame_cache_stored", "event") == 2 })
 	stop()
 	for key, frame := range m.frames {
 		if key.Block.ID == "block:a" && frame.source.Size.Columns != 40 {
