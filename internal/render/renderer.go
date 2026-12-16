@@ -213,7 +213,7 @@ func (r *Renderer) Render(ctx context.Context, input Input) (string, error) {
 	if input.ShellKnown {
 		args = append(args, "--execution-time", strconv.FormatInt(input.DurationMS, 10), "--status", strconv.Itoa(input.ExitCode), "--job-count", strconv.Itoa(input.Jobs))
 	}
-	out, err := r.run(ctx, r.executable, args, input.Cwd, r.ompEnv(env), r.cfg.MaxOutputBytes)
+	out, err := r.run(ctx, r.executable, args, existingDir(input.Cwd), r.ompEnv(env), r.cfg.MaxOutputBytes)
 	if err != nil {
 		return "", fmt.Errorf("render Oh My Posh: %w", err)
 	}
@@ -222,6 +222,21 @@ func (r *Renderer) Render(ctx context.Context, input Input) (string, error) {
 		r.cacheResult(ctx, key, line)
 	}
 	return line, nil
+}
+
+// A shell may sit in a deleted directory. OMP reads the location from --pwd, so
+// it only needs a process directory that exists.
+func existingDir(path string) string {
+	for {
+		if st, err := os.Stat(path); err == nil && st.IsDir() {
+			return path
+		}
+		parent := filepath.Dir(path)
+		if parent == path {
+			return path
+		}
+		path = parent
+	}
 }
 
 // OMP opens a session cache even when persistence is disabled. Keep its files

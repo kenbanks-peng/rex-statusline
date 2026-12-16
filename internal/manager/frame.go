@@ -89,10 +89,11 @@ func (m *Manager) commit(ctx context.Context, result renderedFrame, status *owne
 			return ctx.Err()
 		}
 		m.log(fmt.Errorf("%s: %w", source.Block.ID, result.err))
-		if source.Size.Columns <= 0 || source.Size.Rows <= 0 {
+		cached, ok := m.frames[frameKey(source)]
+		if !ok || source.Size.Columns <= 0 || source.Size.Rows <= 0 {
 			return nil
 		}
-		result.line = "Status unavailable"
+		result.line = cached.line
 	}
 	if source.Hidden {
 		if status.window != "" && status.layer.State != "minimized" {

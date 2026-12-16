@@ -170,6 +170,22 @@ func TestRendererAcceptsDifferentVersions(t *testing.T) {
 	}
 }
 
+func TestRenderInDeletedDirectory(t *testing.T) {
+	r, err := New(context.Background(), fakeConfig(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	cwd := filepath.Join(t.TempDir(), "deleted", "child")
+	out, err := r.Render(context.Background(), Input{Cwd: cwd, Columns: 1000})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, "--pwd "+cwd) {
+		t.Fatalf("lost cwd: %s", out)
+	}
+}
+
 func TestExecutableValidation(t *testing.T) {
 	for _, name := range []string{"failed-version", "slow-version"} {
 		cfg := fakeConfig(t)
